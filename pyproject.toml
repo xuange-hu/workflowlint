@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "workflowlint"
-version = "0.2.0"
+version = "0.2.1"
 description = "Audit GitHub Actions workflows for the mistakes that leak secrets — pull_request_target checkouts, script injection through event payloads, mutable action refs next to OIDC, write-all tokens. SARIF, twelve rules, PyYAML only."
 readme = "README.md"
 requires-python = ">=3.10"

@@ -26,6 +26,22 @@ pip install -e .
 workflowlint scan /path/to/the/repo/you/care/about
 ```
 
+Or call it as an action, which is how it runs on every pull request in the
+repositories that use it:
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+
+steps:
+  - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+  - uses: xuange-hu/workflowlint@v1
+    with:
+      fail-on: error
+      upload-sarif: "true"
+```
+
 Exit code is 0 when nothing at or above `--fail-on` (default `error`) was found,
 1 when something was, 2 when the path could not be read. That makes it a
 one-line CI gate:

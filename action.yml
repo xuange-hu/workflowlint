@@ -1,0 +1,68 @@
+name: workflowlint
+description: Audit GitHub Actions workflows for secret-leaking triggers, script injection and mutable action refs
+author: xuange-hu
+
+branding:
+  icon: git-branch
+  color: yellow
+
+inputs:
+  path:
+    description: Workflow file, or a repository/directory to search for .github/workflows
+    required: false
+    default: .
+  fail-on:
+    description: Level that fails the job (note, warning, error, none)
+    required: false
+    default: error
+  output:
+    description: Where to write the SARIF report; empty means stdout only
+    required: false
+    default: workflowlint.sarif
+  upload-sarif:
+    description: Upload the SARIF report to GitHub code scanning (requires security-events write)
+    required: false
+    default: "false"
+
+outputs:
+  exit-code:
+    description: workflowlint exit code (0 clean, 1 findings at or above fail-on, 2 usage error)
+    value: ${{ steps.scan.outputs.code }}
+  report:
+    description: Path to the written report, empty when output was not set
+    value: ${{ inputs.output }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+      with:
+        python-version: "3.12"
+
+    # Installed from this action's own checkout, so the action always runs the
+    # code you pinned and no index can swap a different version underneath it.
+    - name: Install workflowlint
+      shell: bash
+      run: pip install --quiet "$GITHUB_ACTION_PATH"
+
+    - name: Scan
+      id: scan
+      shell: bash
+      run: |
+        set +e
+        args=(scan "${{ inputs.path }}" --fail-on "${{ inputs.fail-on }}")
+        if [ -n "${{ inputs.output }}" ]; then
+          args+=(--sarif "${{ inputs.output }}")
+        fi
+        workflowlint "${args[@]}"
+        code=$?
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        exit $code
+
+    - name: Upload SARIF
+      if: ${{ inputs.output != '' && inputs.upload-sarif == 'true' }}
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ inputs.output }}
+      continue-on-error: true

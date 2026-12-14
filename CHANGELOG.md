@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1 — 2026-12-14
+
+- **`action.yml`**, a composite action that installs from its own checkout (not
+  from an index) and optionally uploads SARIF. `.github/workflows/action.yml`
+  calls it through `uses: ./` twice: once on the clean repository, once on
+  `fixtures/bad` where it asserts the exit code is 1 and the SARIF parses.
+- `v1` is a moving tag onto the latest release, so `uses: xuange-hu/workflowlint@v1`
+  keeps working as the rules grow.
+
 ## 0.2.0 — 2026-12-14
 
 - **`workflowlint pin`**: rewrite mutable `uses:` refs into commit shas, keep
