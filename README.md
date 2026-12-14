@@ -12,8 +12,12 @@ money, or quietly turn a red build green.
 Every finding has a line number. There is no config file, no network call, and
 the scan takes about a second.
 
+> **Not on PyPI yet.** The commands below install the `v1` tag straight from
+> git; the name on PyPI is reserved but nothing is published there. `pip
+> install workflowlint` would 404 today.
+
 ```bash
-pip install workflowlint
+pip install "workflowlint @ git+https://github.com/xuange-hu/workflowlint@v1"
 workflowlint scan .
 ```
 
