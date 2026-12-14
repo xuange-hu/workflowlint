@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 — 2026-12-14
+
+- **`workflowlint pin`**: rewrite mutable `uses:` refs into commit shas, keep
+  the tag as a trailing comment, `--write` / `--check`, one cached API request
+  per distinct `owner/repo@ref`. Lines that already carry a sha (with or
+  without a comment) are never touched, and a ref that cannot be resolved is
+  reported and left as-is instead of being silently dropped.
+- 44 tests: `tests/test_pin.py` drives the rewriter with an injected resolver,
+  so it asserts indentation, comment preservation, dedupe and the 404 path
+  without a network call.
+
 ## 0.1.0 — 2026-12-14
 
 - Twelve rules over composed YAML nodes, so every finding carries a line

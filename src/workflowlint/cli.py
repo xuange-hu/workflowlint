@@ -45,6 +45,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="exit 1 when a finding at or above this level exists (default: error)",
     )
 
+    pin = sub.add_parser("pin", help="rewrite mutable action refs into commit shas")
+    pin.add_argument("paths", nargs="+", help="workflow files, or directories to search")
+    pin.add_argument("--write", action="store_true", help="edit the files in place")
+    pin.add_argument("--check", action="store_true", help="exit 1 when anything is still mutable")
+    pin.add_argument("--no-comment", action="store_true", help="do not keep the tag as a comment")
+
     rules = sub.add_parser("rules", help="list the rules")
     rules.add_argument("--json", action="store_true")
     return p
@@ -73,11 +79,66 @@ def cmd_rules(as_json: bool) -> int:
     return 0
 
 
+def _workflow_files(paths: list[str]) -> list[str]:
+    out: list[str] = []
+    for raw in paths:
+        p = Path(raw)
+        if p.is_file():
+            out.append(str(p))
+            continue
+        found = sorted(p.glob(".github/workflows/*.y*ml")) or sorted(p.rglob("*.y*ml"))
+        out.extend(str(f) for f in found)
+    return out
+
+
+def cmd_pin(args) -> int:
+    files = _workflow_files(args.paths)
+    if not files:
+        print("workflowlint: no workflow files found", file=sys.stderr)
+        return 2
+
+    total, problems = 0, []
+    for path in files:
+        import workflowlint.pin as pin_module
+
+        resolver = pin_module.resolve
+        new_text, rewrites, issues = pin_module.pin_text(
+            Path(path).read_text(encoding="utf-8"),
+            path,
+            resolver,
+            write_comment=not args.no_comment,
+        )
+        problems.extend(issues)
+        total += len(rewrites)
+        if rewrites and args.write:
+            Path(path).write_text(new_text, encoding="utf-8")
+        for rewrite in rewrites:
+            where = f"{path}:{rewrite.line}"
+            verb = "pinned" if args.write else "would pin"
+            print(f"{where}  {verb} {rewrite.before} -> {rewrite.after}")
+
+    for problem in problems:
+        print(f"workflowlint: {problem}", file=sys.stderr)
+
+    if total == 0 and not problems:
+        print(f"workflowlint: {len(files)} file(s), everything already pinned")
+    elif not args.write:
+        print(f"workflowlint: {total} ref(s) mutable — rerun with --write to pin them")
+    else:
+        print(f"workflowlint: pinned {total} ref(s)")
+
+    if args.check and total:
+        return 1
+    return 1 if problems else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.cmd is None:
         build_parser().print_help()
         return 0
+    if args.cmd == "pin":
+        return cmd_pin(args)
     if args.cmd == "rules":
         return cmd_rules(args.json)
 

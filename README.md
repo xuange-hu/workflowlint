@@ -76,6 +76,34 @@ selfhosted.yml
   rules: WF000×1, WF001×1, WF002×1, WF003×1, WF004×1, WF005×1, WF006×3, WF007×1, WF008×1, WF009×1, WF010×1, WF011×1, WF012×1
 ```
 
+## `pin`: turn the warning into a diff
+
+WF007 and WF006 tell you a tag can move. `pin` rewrites every mutable
+`uses:` into the sha it points at today, keeps the tag as a comment, and
+leaves anything it cannot resolve exactly as it was:
+
+```console
+$ workflowlint pin .github/workflows/ --write
+.github/workflows/label.yml:12  pinned actions/checkout@v4 -> actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+workflowlint: pinned 1 ref(s)
+```
+
+```yaml
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+```
+
+Rules it follows:
+
+- `--check` exits 1 if anything is still mutable, for a CI gate that a human
+  can fix with the same command plus `--write`.
+- A line that already carries a sha, or a sha plus a comment, is left alone —
+  the tool never rewrites a decision somebody already made.
+- `./local-action` and `docker://` references are skipped.
+- Resolution needs one request per distinct `owner/repo@ref`, cached; set
+  `GITHUB_TOKEN` (or `GH_TOKEN`) because unauthenticated GitHub allows 60
+  requests an hour per IP. A ref that 404s stays mutable and the command exits
+  non-zero, so a stale action does not disappear silently.
+
 ## The rules
 
 | id | level | what it catches |
