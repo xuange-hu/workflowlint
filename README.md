@@ -1,5 +1,11 @@
 # workflowlint
 
+[![ci](https://github.com/xuange-hu/workflowlint/actions/workflows/ci.yml/badge.svg)](https://github.com/xuange-hu/workflowlint/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![SARIF 2.1.0](https://img.shields.io/badge/output-SARIF%202.1.0-orange)](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html)
+[![rules](https://img.shields.io/badge/rules-12-lightgrey)](README.md#the-rules)
+
 Audit GitHub Actions workflows for the twelve mistakes that leak secrets, cost
 money, or quietly turn a red build green.
 
