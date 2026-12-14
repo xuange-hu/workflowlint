@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "workflowlint"
+version = "0.1.0"
+description = "Audit GitHub Actions workflows for the mistakes that leak secrets — pull_request_target checkouts, script injection through event payloads, mutable action refs next to OIDC, write-all tokens. SARIF, twelve rules, PyYAML only."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "xuange-hu" }]
+dependencies = ["PyYAML>=6"]
+keywords = ["security", "github-actions", "ci", "sarif", "static-analysis", "supply-chain"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Security",
+]
+
+[project.scripts]
+workflowlint = "workflowlint.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+workflowlint = ["py.typed"]

@@ -1,0 +1,21 @@
+name: e2e
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: what to run
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  e2e:
+    runs-on: [self-hosted, linux, x64]
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+      - name: run the target
+        env:
+          TARGET: ${{ github.event.inputs.target }}
+        run: ./e2e.sh "$TARGET"
