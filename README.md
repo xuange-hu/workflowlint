@@ -162,6 +162,14 @@ trigger × checkout × injection triangle, plus the cost and
 silently-green switches. It runs in about a second, needs only PyYAML, and
 emits SARIF for code scanning.
 
+Within this account there is a second, larger workflow auditor — `civet`
+(37 rules, zero dependencies, an `explain` mode). The split is deliberate:
+`civet` is the one you install when you want the full rule set, and this one is
+the engine `seclint` vendors because it is small, and the one that can also
+**rewrite** the refs it complains about (`pin`). If both are installed, they
+should agree on the injection findings; if they don't, that is a bug worth
+filing against the smaller one.
+
 ## How it is built
 
 `yaml.compose()` gives a node tree with `start_mark.line` on every node, so
